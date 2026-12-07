@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/byte8io/magento-horizon/compare/v1.10.1...v1.11.0) (2026-12-07)
+
+
+### Features
+
+* add to basket from the assistant chat ([afa53e4](https://github.com/byte8io/magento-horizon/commit/afa53e4abd9b05a09d2ced87754bd56f5ca57cf4))
+
 ## [1.10.1](https://github.com/byte8io/magento-horizon/compare/v1.10.0...v1.10.1) (2026-11-24)
 
 
