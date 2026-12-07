@@ -111,6 +111,11 @@
                     <validate>validate-digits validate-digits-range digits-range-0-400</validate>
                     <comment>Distance between the chat button and the left or right edge of the page (default 24).</comment>
                 </field>
+                <field id="cart_enabled" translate="label comment" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Add to Basket in Chat</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Lets the assistant show an "Add to basket" button under a product it recommends. The product is added only when the shopper presses the button, to their own basket, with your usual stock and price rules. Orders that include such a product are counted in your Horizon dashboard.</comment>
+                </field>
             </group>
             <group id="delivery" translate="label comment" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Delivery Estimates</label>

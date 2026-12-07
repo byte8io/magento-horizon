@@ -85,4 +85,66 @@
         </index>
     </table>
 
+    <!--
+        Products a shopper added to the basket from the assistant's
+        "Add to basket" button. Holds no customer data: the quote id, the
+        product and the Horizon conversation the button belonged to.
+        Reported to the gateway by cron, then pruned.
+    -->
+    <table name="byte8_horizon_assisted_add" resource="default" engine="innodb"
+           comment="Horizon assistant: products added to a basket from the chat">
+        <column xsi:type="int" name="add_id" unsigned="true" nullable="false" identity="true"
+                comment="Add ID"/>
+        <column xsi:type="int" name="quote_id" unsigned="true" nullable="false"
+                comment="Quote the product was added to"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" default="0"
+                comment="Store view"/>
+        <column xsi:type="varchar" name="conversation_id" nullable="true" length="36"
+                comment="Horizon conversation ID"/>
+        <column xsi:type="varchar" name="sku" nullable="false" length="64"
+                comment="SKU as offered (parent SKU for a product with options)"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false"
+                comment="Product added (parent for a product with options)"/>
+        <column xsi:type="decimal" name="qty" precision="12" scale="4" nullable="false" default="1"
+                comment="Quantity added"/>
+        <column xsi:type="boolean" name="reported" nullable="false" default="false"
+                comment="Sent to the gateway"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Added at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="add_id"/>
+        </constraint>
+        <index referenceId="BYTE8_HORIZON_ASSISTED_ADD_QUOTE">
+            <column name="quote_id"/>
+        </index>
+        <index referenceId="BYTE8_HORIZON_ASSISTED_ADD_REPORTED">
+            <column name="reported"/>
+        </index>
+    </table>
+
+    <!--
+        Orders placed from a basket that holds an assistant-added product,
+        queued for the gateway. The payload carries the order number, totals
+        and the assisted lines; no customer data.
+    -->
+    <table name="byte8_horizon_assisted_order" resource="default" engine="innodb"
+           comment="Horizon assistant: orders with products added from the chat">
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false"
+                comment="Order ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" default="0"
+                comment="Store view"/>
+        <column xsi:type="text" name="payload" nullable="false"
+                comment="JSON sent to the gateway"/>
+        <column xsi:type="boolean" name="reported" nullable="false" default="false"
+                comment="Sent to the gateway"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP"
+                comment="Queued at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="order_id"/>
+        </constraint>
+        <index referenceId="BYTE8_HORIZON_ASSISTED_ORDER_REPORTED">
+            <column name="reported"/>
+        </index>
+    </table>
+
 </schema>

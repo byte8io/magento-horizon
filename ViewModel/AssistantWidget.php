@@ -7,6 +7,7 @@ namespace Byte8\Horizon\ViewModel;
 use Byte8\Horizon\Model\Config;
 use Byte8\Horizon\Model\Service\AssistantBootstrap;
 use Magento\Framework\Locale\ResolverInterface as LocaleResolver;
+use Magento\Framework\UrlInterface;
 use Magento\Framework\View\Element\Block\ArgumentInterface;
 
 /**
@@ -27,7 +28,8 @@ class AssistantWidget implements ArgumentInterface
     public function __construct(
         private readonly Config $config,
         private readonly AssistantBootstrap $assistantBootstrap,
-        private readonly LocaleResolver $localeResolver
+        private readonly LocaleResolver $localeResolver,
+        private readonly UrlInterface $urlBuilder
     ) {
     }
 
@@ -122,6 +124,20 @@ class AssistantWidget implements ArgumentInterface
     public function getOffsetSide(): int
     {
         return $this->config->getAssistantOffsetSide();
+    }
+
+    /**
+     * Address the widget posts "Add to basket" to, or empty when the feature
+     * is off. Its presence is what tells the gateway this page can add to a
+     * basket.
+     */
+    public function getCartUrl(): string
+    {
+        if (!$this->config->isAssistantCartEnabled()) {
+            return '';
+        }
+
+        return $this->urlBuilder->getUrl('horizon/cart/add', ['_secure' => true]);
     }
 
     private function getBootstrap(): ?array

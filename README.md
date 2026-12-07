@@ -100,7 +100,13 @@ One API key secures both directions: agents present it to the gateway as a beare
 
 ## The AI Shopping Assistant
 
-With the assistant enabled, shoppers get an on-site chat that answers product, delivery ("do you ship to W1S and what does it cost?" — answered from your real carrier rates), policy (delivery times, returns, payment — answered from your own CMS pages) and order questions grounded in your live store — Byte8 hosts the AI, and the assistant is deliberately read-only (no cart or checkout actions). Order lookups require the shopper's order number *and* checkout email, verified server-side, and return a redacted summary only. Details: [docs.byte8.io/horizon/docs/assistant](https://docs.byte8.io/horizon/docs/assistant).
+With the assistant enabled, shoppers get an on-site chat that answers product, delivery ("do you ship to W1S and what does it cost?" — answered from your real carrier rates), policy (delivery times, returns, payment — answered from your own CMS pages) and order questions grounded in your live store — Byte8 hosts the AI, and the assistant never changes anything by itself (no checkout, payment or order changes). Order lookups require the shopper's order number *and* checkout email, verified server-side, and return a redacted summary only. Details: [docs.byte8.io/horizon/docs/assistant](https://docs.byte8.io/horizon/docs/assistant).
+
+### Add to basket in the chat
+
+The assistant can show an **Add to basket** button under a product the shopper wants (**Add to Basket in Chat**, on by default). The assistant only offers the button: the product is added when the shopper presses it, in their own session, through `POST horizon/cart/add` with the storefront form key and your normal cart rules. Simple and virtual products and products with options (size, colour) are supported; bundles, grouped products and required custom options are sent to the product page.
+
+Each add, and each order placed from such a basket, is noted in `byte8_horizon_assisted_add` / `byte8_horizon_assisted_order` and reported to the gateway by the cron job `byte8_horizon_report_assisted_sales` (every five minutes), where it appears under **Assistant → Sales from the chat**. The report carries the product, quantity, order number and totals. It carries no customer name, address, email address or payment data. Rows older than 60 days are removed.
 
 ## Support
 

@@ -30,6 +30,13 @@
     <event name="sales_order_place_after">
         <observer name="byte8_horizon_order_place" instance="Byte8\Horizon\Observer\OrderPlaceObserver"/>
     </event>
+    <!-- After the order is saved, so it has an id; covers one-page and multi-address checkout. -->
+    <event name="checkout_submit_all_after">
+        <observer name="byte8_horizon_assisted_order" instance="Byte8\Horizon\Observer\AssistedOrderObserver"/>
+    </event>
+    <event name="sales_quote_merge_after">
+        <observer name="byte8_horizon_assisted_quote_merge" instance="Byte8\Horizon\Observer\AssistedQuoteMergeObserver"/>
+    </event>
 
     <!-- Inventory: legacy stock item save (also fires under MSI back-compat) -->
     <event name="cataloginventory_stock_item_save_after">

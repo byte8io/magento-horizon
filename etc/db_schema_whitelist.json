@@ -38,5 +38,40 @@
             "BYTE8_HORIZON_PRODUCT_INDEX_SKU": true,
             "BYTE8_HORIZON_PRODUCT_INDEX_STORE_ID_SKU": true
         }
+    },
+    "byte8_horizon_assisted_add": {
+        "column": {
+            "add_id": true,
+            "quote_id": true,
+            "store_id": true,
+            "conversation_id": true,
+            "sku": true,
+            "product_id": true,
+            "qty": true,
+            "reported": true,
+            "created_at": true
+        },
+        "index": {
+            "BYTE8_HORIZON_ASSISTED_ADD_QUOTE": true,
+            "BYTE8_HORIZON_ASSISTED_ADD_REPORTED": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "byte8_horizon_assisted_order": {
+        "column": {
+            "order_id": true,
+            "store_id": true,
+            "payload": true,
+            "reported": true,
+            "created_at": true
+        },
+        "index": {
+            "BYTE8_HORIZON_ASSISTED_ORDER_REPORTED": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
     }
 }

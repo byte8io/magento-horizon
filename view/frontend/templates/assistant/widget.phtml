@@ -41,6 +41,9 @@ if ($viewModel->getOffsetBottom() !== Config::WIDGET_DEFAULT_OFFSET) {
 if ($viewModel->getOffsetSide() !== Config::WIDGET_DEFAULT_OFFSET) {
     $attributes['data-offset-side'] = (string) $viewModel->getOffsetSide();
 }
+if ($viewModel->getCartUrl() !== '') {
+    $attributes['data-cart-url'] = $viewModel->getCartUrl();
+}
 $gateCookie = $viewModel->getGateCookie();
 if ($gateCookie !== '') {
     $scriptSrc = $block->getViewFileUrl('Byte8_Horizon::js/assistant-gate.js');

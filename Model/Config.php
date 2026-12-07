@@ -37,6 +37,7 @@ class Config
     private const XML_PATH_ASSISTANT_POSITION = 'byte8_horizon/assistant/position';
     private const XML_PATH_ASSISTANT_OFFSET_BOTTOM = 'byte8_horizon/assistant/offset_bottom';
     private const XML_PATH_ASSISTANT_OFFSET_SIDE = 'byte8_horizon/assistant/offset_side';
+    private const XML_PATH_ASSISTANT_CART_ENABLED = 'byte8_horizon/assistant/cart_enabled';
     public const WIDGET_DEFAULT_OFFSET = 24;
     private const WIDGET_MAX_OFFSET = 400;
     private const XML_PATH_DELIVERY_HANDLING_DAYS = 'byte8_horizon/delivery/handling_days';
@@ -202,6 +203,16 @@ class Config
     public function isAssistantEnabled(): bool
     {
         return $this->flag(self::XML_PATH_ASSISTANT_ENABLED);
+    }
+
+    /**
+     * Whether the assistant may show an "Add to basket" button. The button
+     * adds to the shopper's own basket through this module's
+     * `horizon/cart/add`; the assistant itself never changes a basket.
+     */
+    public function isAssistantCartEnabled(?int $storeId = null): bool
+    {
+        return $this->flag(self::XML_PATH_ASSISTANT_CART_ENABLED, $storeId);
     }
 
     /**
