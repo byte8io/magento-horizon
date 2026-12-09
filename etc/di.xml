@@ -2,6 +2,14 @@
 <config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
         xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
 
+    <!-- The cart model opens the shopper's session when it is built. The
+         service is also used to check basket-link lines for the API, where
+         there is no shopper, so it is only built when a product is added. -->
+    <type name="Byte8\Horizon\Model\Assisted\CartService">
+        <arguments>
+            <argument name="cart" xsi:type="object">Magento\Checkout\Model\Cart\Proxy</argument>
+        </arguments>
+    </type>
     <!-- Product Index resource model -->
     <type name="Byte8\Horizon\Model\ProductIndex">
         <arguments>

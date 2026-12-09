@@ -70,6 +70,7 @@ class Reporter
                 'conversation_id' => $row['conversation_id'] ?: null,
                 'sku' => (string) $row['sku'],
                 'qty' => (float) $row['qty'],
+                'source' => (string) ($row['source'] ?? Storage::SOURCE_CHAT),
                 'added_at' => gmdate('Y-m-d\TH:i:s\Z', (int) strtotime($row['created_at'] . ' UTC')),
             ];
         }

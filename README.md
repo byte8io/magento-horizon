@@ -108,6 +108,10 @@ The assistant can show an **Add to basket** button under a product the shopper w
 
 Each add, and each order placed from such a basket, is noted in `byte8_horizon_assisted_add` / `byte8_horizon_assisted_order` and reported to the gateway by the cron job `byte8_horizon_report_assisted_sales` (every five minutes), where it appears under **Assistant → Sales from the chat**. The report carries the product, quantity, order number and totals. It carries no customer name, address, email address or payment data. Rows older than 60 days are removed.
 
+### Basket links for AI agents
+
+An AI agent connected through Horizon (ChatGPT, Claude and others, over MCP) can put products together for a shopper with the `create_cart_link` tool (**Basket Links for AI Agents** under General Settings, on by default). The agent never touches a basket: `POST /horizon/api/v1/cart-link` checks each line (product on sale, options valid, in stock) and keeps the list behind a random link for seven days. The products are added when the shopper opens the link (`horizon/cart/open/t/<token>`), to their own basket and through your normal cart rules, and they check out themselves. Orders that include such a product are counted in your Horizon dashboard as "Agent link".
+
 ## Support
 
 - 📚 [Documentation](https://docs.byte8.io/horizon/) — setup, tools reference, troubleshooting

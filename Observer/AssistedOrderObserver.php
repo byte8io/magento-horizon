@@ -49,8 +49,10 @@ class AssistedOrderObserver implements ObserverInterface
 
         $assistedProductIds = [];
         $conversationId = null;
+        $sources = [];
         foreach ($adds as $add) {
             $assistedProductIds[(int) $add['product_id']] = true;
+            $sources[(string) ($add['source'] ?? Storage::SOURCE_CHAT)] = true;
             if (!empty($add['conversation_id'])) {
                 $conversationId = (string) $add['conversation_id'];
             }
@@ -82,6 +84,8 @@ class AssistedOrderObserver implements ObserverInterface
         $this->storage->queueOrder((int) $order->getId(), (int) $order->getStoreId(), [
             'order_number' => (string) $order->getIncrementId(),
             'conversation_id' => $conversationId,
+            // chat, agent, or mixed when the basket had products from both.
+            'source' => count($sources) === 1 ? (string) array_key_first($sources) : 'mixed',
             'currency' => (string) $order->getOrderCurrencyCode(),
             'order_total' => round((float) $order->getGrandTotal(), 2),
             'assisted_total' => round($assistedTotal, 2),

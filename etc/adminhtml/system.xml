@@ -38,6 +38,11 @@
                     <comment><![CDATA[Optional. Issued under <strong>Support diagnostics</strong> on the store's page in the Horizon dashboard (shown once). Only this key can call <code>/horizon/api/v1/diagnostics/*</code>, which serves redacted diagnostics of installed integrations (for example the Byte8 PlentyONE connector) to support agents; it opens nothing else, and the API Key and Write Key cannot read diagnostics. Leave empty when no integration reports diagnostics.]]></comment>
                     <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
                 </field>
+                <field id="agent_cart_enabled" translate="label comment" type="select" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Basket Links for AI Agents</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                    <comment>Lets an AI agent connected through Horizon put products together and give the shopper a link. Nothing is added or ordered by the agent: the products go into the shopper's own basket when they open the link, with your usual stock and price rules, and they check out themselves. Orders that include such a product are counted in your Horizon dashboard.</comment>
+                </field>
             </group>
             <group id="writes" translate="label" sortOrder="15" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Agent Writes</label>

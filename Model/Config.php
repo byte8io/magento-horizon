@@ -38,6 +38,7 @@ class Config
     private const XML_PATH_ASSISTANT_OFFSET_BOTTOM = 'byte8_horizon/assistant/offset_bottom';
     private const XML_PATH_ASSISTANT_OFFSET_SIDE = 'byte8_horizon/assistant/offset_side';
     private const XML_PATH_ASSISTANT_CART_ENABLED = 'byte8_horizon/assistant/cart_enabled';
+    private const XML_PATH_AGENT_CART_ENABLED = 'byte8_horizon/general/agent_cart_enabled';
     public const WIDGET_DEFAULT_OFFSET = 24;
     private const WIDGET_MAX_OFFSET = 400;
     private const XML_PATH_DELIVERY_HANDLING_DAYS = 'byte8_horizon/delivery/handling_days';
@@ -213,6 +214,15 @@ class Config
     public function isAssistantCartEnabled(?int $storeId = null): bool
     {
         return $this->flag(self::XML_PATH_ASSISTANT_CART_ENABLED, $storeId);
+    }
+
+    /**
+     * Whether an AI agent connected through Horizon may build a basket link
+     * for a shopper to open.
+     */
+    public function isAgentCartEnabled(?int $storeId = null): bool
+    {
+        return $this->flag(self::XML_PATH_AGENT_CART_ENABLED, $storeId);
     }
 
     /**

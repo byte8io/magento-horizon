@@ -7,6 +7,7 @@
                 <enabled>1</enabled>
                 <api_key/>
                 <gateway_url>https://horizon.byte8.io</gateway_url>
+                <agent_cart_enabled>1</agent_cart_enabled>
             </general>
             <writes>
                 <product_attributes/>
