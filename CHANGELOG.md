@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/byte8io/magento-horizon/compare/v1.11.0...v1.12.0) (2026-12-10)
+
+
+### Features
+
+* basket links for AI agents ([da9f99d](https://github.com/byte8io/magento-horizon/commit/da9f99dd184c0596ecd3b6ef0b01fdfc46ffce73))
+
 ## [1.11.0](https://github.com/byte8io/magento-horizon/compare/v1.10.1...v1.11.0) (2026-12-07)
 
 
