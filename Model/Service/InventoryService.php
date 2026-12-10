@@ -11,7 +11,8 @@ class InventoryService
 {
     public function __construct(
         private readonly ResourceConnection $resourceConnection,
-        private readonly ModuleManager $moduleManager
+        private readonly ModuleManager $moduleManager,
+        private readonly SalableStock $salableStock
     ) {
     }
 
@@ -98,7 +99,7 @@ class InventoryService
         }
 
         return [
-            'items' => $items,
+            'items' => $this->withSalable($items),
             'total_count' => $totalCount,
             'page' => $page,
             'page_size' => $limit,
@@ -160,11 +161,32 @@ class InventoryService
         }
 
         return [
-            'items' => $items,
+            'items' => $this->withSalable($items),
             'total_count' => $totalCount,
             'page' => $page,
             'page_size' => $limit,
         ];
+    }
+
+    /**
+     * Add what a shopper can actually buy to each row. The rows themselves are
+     * what is on the shelf per source, which ignores open orders and says
+     * nothing about backorders or the stock the website sells from.
+     *
+     * @param array<int, array<string, mixed>> $items
+     * @return array<int, array<string, mixed>>
+     */
+    private function withSalable(array $items): array
+    {
+        $bySku = [];
+        foreach ($items as $i => $item) {
+            $sku = (string) $item['sku'];
+            $bySku[$sku] ??= $this->salableStock->forSku($sku);
+            $items[$i]['is_salable'] = $bySku[$sku]['in_stock'];
+            $items[$i]['salable_qty'] = $bySku[$sku]['qty'];
+        }
+
+        return $items;
     }
 
     private function getAttributeId(\Magento\Framework\DB\Adapter\AdapterInterface $connection, string $attributeCode): ?int

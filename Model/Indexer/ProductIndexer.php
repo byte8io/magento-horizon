@@ -12,7 +12,7 @@ use Byte8\Horizon\Model\Review\SummaryProvider;
 use Magento\Catalog\Model\ResourceModel\Category\CollectionFactory as CategoryCollectionFactory;
 use Byte8\Horizon\Model\Sales\SoldSummaryProvider;
 use Magento\Catalog\Model\ResourceModel\Product\CollectionFactory as ProductCollectionFactory;
-use Magento\CatalogInventory\Api\StockRegistryInterface;
+use Byte8\Horizon\Model\Service\SalableStock;
 use Byte8\Horizon\Model\Config;
 use Magento\Framework\App\Area;
 use Magento\Framework\App\ResourceConnection;
@@ -27,7 +27,7 @@ class ProductIndexer
 
     public function __construct(
         private readonly ProductCollectionFactory $productCollectionFactory,
-        private readonly StockRegistryInterface $stockRegistry,
+        private readonly SalableStock $salableStock,
         private readonly StoreManagerInterface $storeManager,
         private readonly ResourceConnection $resourceConnection,
         private readonly LoggerInterface $logger,
@@ -253,15 +253,10 @@ class ProductIndexer
         array $categoryNames = []
     ): array {
         // Stock info
-        $isInStock = false;
-        $qty = 0.0;
-        try {
-            $stockItem = $this->stockRegistry->getStockItemBySku($product->getSku());
-            $isInStock = (bool) $stockItem->getIsInStock();
-            $qty = (float) $stockItem->getQty();
-        } catch (\Exception $e) {
-            // Product might not have stock item (virtual/downloadable)
-        }
+        // As the storefront of the store view being indexed sees it.
+        $stock = $this->salableStock->forSku((string) $product->getSku());
+        $isInStock = $stock['in_stock'];
+        $qty = $stock['qty'] ?? 0.0;
 
         // Categories
         $categoryIds = $product->getCategoryIds();

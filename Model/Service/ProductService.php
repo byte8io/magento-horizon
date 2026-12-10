@@ -31,7 +31,8 @@ class ProductService
         private readonly SoldSummaryProvider $soldSummary,
         private readonly CompositeResolver $compositeResolver,
         private readonly ScopeConfigInterface $scopeConfig,
-        private readonly AttributeTextResolver $attributeTextResolver
+        private readonly AttributeTextResolver $attributeTextResolver,
+        private readonly SalableStock $salableStock
     ) {
     }
 
@@ -187,9 +188,9 @@ class ProductService
         $soldQty = $this->soldSummary->forProductIds([(int) $product->getId()])[(int) $product->getId()] ?? 0.0;
 
         // Stock
-        $stockItem = $product->getExtensionAttributes()?->getStockItem();
-        $qty = $stockItem ? (float) $stockItem->getQty() : null;
-        $inStock = $stockItem ? (bool) $stockItem->getIsInStock() : false;
+        $stock = $this->salableStock->forSku((string) $product->getSku());
+        $qty = $stock['qty'];
+        $inStock = $stock['in_stock'];
 
         return [
             'id' => (int) $product->getId(),

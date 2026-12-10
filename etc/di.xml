@@ -60,5 +60,10 @@
                 type="Byte8\Horizon\Plugin\Msi\SourceItemsDeletePlugin"
                 sortOrder="100"/>
     </type>
+    <type name="Magento\InventoryReservationsApi\Model\AppendReservationsInterface">
+        <plugin name="byte8_horizon_msi_reservations_append"
+                type="Byte8\Horizon\Plugin\Msi\ReservationsAppendPlugin"
+                sortOrder="100"/>
+    </type>
 
 </config>
