@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.2](https://github.com/byte8io/magento-horizon/compare/v1.12.1...v1.12.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* a full reindex no longer fails with "Duplicate entry" or empties the index ([18b2e6a](https://github.com/byte8io/magento-horizon/commit/18b2e6ac5d05d121d8df5935928b34fadf654007))
+
 ## [1.12.1](https://github.com/byte8io/magento-horizon/compare/v1.12.0...v1.12.1) (2026-12-14)
 
 
