@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.1](https://github.com/byte8io/magento-horizon/compare/v1.12.0...v1.12.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* stock answers match what the storefront sells ([4fac7f9](https://github.com/byte8io/magento-horizon/commit/4fac7f9e646caede49ad42cab81813e9d34e1b62))
+
 ## [1.12.0](https://github.com/byte8io/magento-horizon/compare/v1.11.0...v1.12.0) (2026-12-10)
 
 
