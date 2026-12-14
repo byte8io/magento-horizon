@@ -42,8 +42,15 @@ class ProductIndexer
     }
 
     /**
-     * Full reindex: truncate and rebuild the entire flat index, one set of
-     * rows per store view Horizon serves.
+     * Full reindex: rebuild the entire flat index, one set of rows per store
+     * view Horizon serves.
+     *
+     * The table is not emptied first. Every row is written over the one it
+     * replaces and stamped with the time this run started; rows left with an
+     * older stamp (products since disabled or deleted, store views no longer
+     * served) are removed at the end. Search therefore keeps answering from
+     * the previous rows while a rebuild runs, and a rebuild that fails leaves
+     * them in place.
      *
      * Normally invoked through the framework (`indexer:reindex byte8_horizon_product`
      * → {@see \Byte8\Horizon\Model\Indexer\Product\Action::executeFull()}).
@@ -53,14 +60,22 @@ class ProductIndexer
         $connection = $this->resourceConnection->getConnection();
         $table = $this->resourceConnection->getTableName(self::TABLE);
 
-        $connection->truncateTable($table);
+        // The database's clock, as `updated_at` of rows written by a partial
+        // reindex during this run comes from it too.
+        $startedAt = (string) $connection->fetchOne('SELECT NOW()');
 
         $ratings = $this->reviewSummary->forAllProducts();
         $sold = $this->soldSummary->forAllProducts();
         $count = 0;
 
-        foreach ($this->storeIds() as $storeId) {
-            $count += $this->indexStore($storeId, null, $ratings, $sold);
+        $storeIds = $this->storeIds();
+        foreach ($storeIds as $storeId) {
+            $count += $this->indexStore($storeId, null, $ratings, $sold, $startedAt);
+        }
+
+        $connection->delete($table, ['updated_at < ?' => $startedAt]);
+        if ($storeIds !== []) {
+            $connection->delete($table, ['store_id NOT IN (?)' => $storeIds]);
         }
 
         $this->logger->info("Horizon: reindexed {$count} products");
@@ -155,11 +170,15 @@ class ProductIndexer
      * @param int[]|null $productIds null = every product of the view's website
      * @param array<int, array{avg: float|null, count: int}> $ratings
      * @param array<int, float> $sold
+     * @param string|null $stamp `updated_at` for every row written (a full reindex's start time)
      */
-    private function indexStore(int $storeId, ?array $productIds, array $ratings, array $sold): int
-    {
-        $connection = $this->resourceConnection->getConnection();
-        $table = $this->resourceConnection->getTableName(self::TABLE);
+    private function indexStore(
+        int $storeId,
+        ?array $productIds,
+        array $ratings,
+        array $sold,
+        ?string $stamp = null
+    ): int {
         $count = 0;
 
         $leaveStore = $this->enterStore($storeId);
@@ -181,29 +200,65 @@ class ProductIndexer
             $batch = [];
 
             foreach ($collection as $product) {
-                $batch[] = ['store_id' => $storeId] + $this->buildRow(
+                $row = ['store_id' => $storeId] + $this->buildRow(
                     $product,
                     $currency,
                     $ratings[(int) $product->getId()] ?? null,
                     $sold[(int) $product->getId()] ?? 0.0,
                     $categoryNames
                 );
+                if ($stamp !== null) {
+                    $row['updated_at'] = $stamp;
+                }
+                $batch[] = $row;
                 $count++;
 
                 if (count($batch) >= self::BATCH_SIZE) {
-                    $connection->insertMultiple($table, $batch);
+                    $this->writeBatch($storeId, $batch);
                     $batch = [];
                 }
             }
 
             if (!empty($batch)) {
-                $connection->insertMultiple($table, $batch);
+                $this->writeBatch($storeId, $batch);
             }
         } finally {
             $leaveStore();
         }
 
         return $count;
+    }
+
+    /**
+     * Write one batch of a store view's rows over whatever is there.
+     *
+     * A full and a partial reindex can run at the same time (the indexer cron
+     * drains the changelog every minute), so a row for the same product may
+     * already exist: a plain INSERT then fails with "Duplicate entry" and
+     * aborts the whole rebuild. Rows that hold one of these products or one of
+     * these SKUs are removed first (a SKU can have moved to another product),
+     * in the same transaction, so a reader never sees the gap.
+     *
+     * @param array<int, array<string, mixed>> $batch
+     */
+    private function writeBatch(int $storeId, array $batch): void
+    {
+        $connection = $this->resourceConnection->getConnection();
+        $table = $this->resourceConnection->getTableName(self::TABLE);
+
+        $connection->beginTransaction();
+        try {
+            $connection->delete($table, [
+                'store_id = ?' => $storeId,
+                '(' . $connection->quoteInto('product_id IN (?)', array_column($batch, 'product_id'))
+                    . ' OR ' . $connection->quoteInto('sku IN (?)', array_column($batch, 'sku')) . ')',
+            ]);
+            $connection->insertOnDuplicate($table, $batch);
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+            throw $e;
+        }
     }
 
     /**
