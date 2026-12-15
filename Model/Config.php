@@ -6,6 +6,7 @@ namespace Byte8\Horizon\Model;
 
 use Byte8\Horizon\Model\Config\Source\DeliveryDays;
 use Byte8\Horizon\Model\Config\Source\EstimateFormat;
+use Byte8\Horizon\Model\Config\Source\SearchVisibility;
 use Byte8\Horizon\Model\Config\Source\WidgetPosition;
 use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\Encryption\EncryptorInterface;
@@ -39,6 +40,7 @@ class Config
     private const XML_PATH_ASSISTANT_OFFSET_SIDE = 'byte8_horizon/assistant/offset_side';
     private const XML_PATH_ASSISTANT_CART_ENABLED = 'byte8_horizon/assistant/cart_enabled';
     private const XML_PATH_AGENT_CART_ENABLED = 'byte8_horizon/general/agent_cart_enabled';
+    private const XML_PATH_SEARCH_VISIBILITY = 'byte8_horizon/general/search_visibility';
     public const WIDGET_DEFAULT_OFFSET = 24;
     private const WIDGET_MAX_OFFSET = 400;
     private const XML_PATH_DELIVERY_HANDLING_DAYS = 'byte8_horizon/delivery/handling_days';
@@ -327,6 +329,24 @@ class Config
             return $decrypted !== '' ? $decrypted : null;
         }
         return null;
+    }
+
+    /**
+     * Product visibility values a search may return. Falls back to
+     * "Catalog, Search" when nothing usable is saved, so search never comes
+     * back empty because of this setting.
+     *
+     * @return int[]
+     */
+    public function getSearchVisibility(?int $storeId = null): array
+    {
+        $saved = array_map(
+            'intval',
+            explode(',', (string) $this->value(self::XML_PATH_SEARCH_VISIBILITY, $storeId))
+        );
+        $chosen = array_values(array_intersect(SearchVisibility::VALUES, $saved));
+
+        return $chosen !== [] ? $chosen : [SearchVisibility::DEFAULT];
     }
 
     /**

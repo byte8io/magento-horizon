@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Byte8\Horizon\Model\Service;
 
+use Byte8\Horizon\Model\Config;
 use Byte8\Horizon\Model\ResourceModel\ProductIndex\CollectionFactory;
 use Byte8\Horizon\Model\Catalog\AttributeTextResolver;
 use Byte8\Horizon\Model\Catalog\CompositeResolver;
@@ -32,7 +33,8 @@ class ProductService
         private readonly CompositeResolver $compositeResolver,
         private readonly ScopeConfigInterface $scopeConfig,
         private readonly AttributeTextResolver $attributeTextResolver,
-        private readonly SalableStock $salableStock
+        private readonly SalableStock $salableStock,
+        private readonly Config $config
     ) {
     }
 
@@ -54,9 +56,10 @@ class ProductService
         // The index holds one set of rows per store view
         $collection->addFieldToFilter('store_id', (int) $this->storeManager->getStore()->getId());
 
-        // Only enabled, visible products
+        // Only enabled products with a visibility the merchant lets search
+        // return (General → Products Found by Search)
         $collection->addFieldToFilter('status', 1);
-        $collection->addFieldToFilter('visibility', ['in' => [2, 3, 4]]);
+        $collection->addFieldToFilter('visibility', ['in' => $this->config->getSearchVisibility()]);
 
         // Full-text search on name, sku, short_description and the derived
         // search_text (category names, variant options, attribute values).

@@ -43,6 +43,11 @@
                     <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
                     <comment>Lets an AI agent connected through Horizon put products together and give the shopper a link. Nothing is added or ordered by the agent: the products go into the shopper's own basket when they open the link, with your usual stock and price rules, and they check out themselves. Orders that include such a product are counted in your Horizon dashboard.</comment>
                 </field>
+                <field id="search_visibility" translate="label comment" type="multiselect" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Products Found by Search</label>
+                    <source_model>Byte8\Horizon\Model\Config\Source\SearchVisibility</source_model>
+                    <comment><![CDATA[Which products AI agents and the shopping assistant find when they search or ask for recommendations, by the product's <strong>Visibility</strong>. Default: <em>Catalog, Search</em> only. A product left out is still answered for when a shopper asks about it by SKU or from its own page.]]></comment>
+                </field>
             </group>
             <group id="writes" translate="label" sortOrder="15" showInDefault="1" showInWebsite="1" showInStore="1">
                 <label>Agent Writes</label>
