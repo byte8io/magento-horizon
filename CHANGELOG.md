@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/byte8io/magento-horizon/compare/v1.12.2...v1.13.0) (2026-12-16)
+
+
+### Features
+
+* choose which products search returns by their visibility ([9225b8a](https://github.com/byte8io/magento-horizon/commit/9225b8a7f3fe5de2f3c113a5aef359072107bc31))
+
 ## [1.12.2](https://github.com/byte8io/magento-horizon/compare/v1.12.1...v1.12.2) (2026-12-14)
 
 
